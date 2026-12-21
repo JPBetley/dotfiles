@@ -58,9 +58,16 @@ fi
 if [[ -f package.json ]]; then
     npm install
     # Vite apps build with `build`; Laravel Mix apps with a one-off `dev`.
+    # A failed asset build only warns: the workspace is still usable for code
+    # and tests. (Mix dev builds also crash after compiling when node-notifier's
+    # x86_64 terminal-notifier can't spawn without Rosetta: errno -86.)
+    build=""
     if jq -e '.scripts.build' package.json >/dev/null; then
-        npm run build
+        build=build
     elif jq -e '.scripts.watch' package.json >/dev/null; then
-        npm run dev
+        build=dev
+    fi
+    if [[ -n "$build" ]] && ! npm run "$build"; then
+        echo "warning: \`npm run $build\` failed; continuing without built assets" >&2
     fi
 fi
