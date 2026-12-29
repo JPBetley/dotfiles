@@ -17,6 +17,11 @@ if [[ -n "${ORCA_ROOT_PATH:-}" && "$ORCA_ROOT_PATH" != "$PWD" ]]; then
     done
 fi
 
+# Share the main checkout's local scratch files (specs, tickets).
+if [[ -n "${ORCA_ROOT_PATH:-}" && "$ORCA_ROOT_PATH" != "$PWD" && -d "$ORCA_ROOT_PATH/.scratch" && ! -e .scratch ]]; then
+    ln -s "$ORCA_ROOT_PATH/.scratch" .scratch
+fi
+
 # Fall back to the example file.
 if [[ ! -f .env ]]; then
     [[ -f .env.example ]] || { echo "No .env or .env.example in $PWD" >&2; exit 1; }
